@@ -1,0 +1,36 @@
+{
+  "name": "tj-network-launcher",
+  "version": "1.0.0",
+  "description": "Custom launcher for the TJ Minecraft Network",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.tjnetwork.launcher",
+    "productName": "TJ Network Launcher",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.17",
+    "axios": "^1.15.0",
+    "minecraft-launcher-core": "^3.1.5",
+    "msmc": "^5.0.5"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  }
+}

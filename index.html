@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TJ Network - Modded Launcher</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Press Start 2P', monospace;
+            margin: 0; padding: 20px; color: white; 
+            height: 100vh; box-sizing: border-box;
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.5); 
+            line-height: 1.7; 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.8)), url('https://sams.tj/assets/modded_website_background.png'); 
+            background-size: cover; background-attachment: fixed; background-color: #000;
+            display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+        }
+
+        /* --- AMBIENT PARTICLES --- */
+        #particles-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
+        .particle { 
+            position: absolute; bottom: -10px; width: 4px; height: 4px; background: #55ccff; 
+            border-radius: 50%; box-shadow: 0 0 10px #55ccff, 0 0 20px #55ccff; opacity: 0; 
+            animation: floatUp var(--duration) ease-in infinite; 
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+        }
+
+        .header-outer { display: flex; justify-content: center; width: 100%; margin-top: 20px; position: relative; z-index: 10; }
+        .header-wrapper { position: relative; display: inline-block; text-align: center; }
+        h1 { color: white; font-size: 1.8em; text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.8); margin: 0; }
+        .splash-text { position: absolute; right: -25px; bottom: -20px; color: #ffff00; font-size: 0.6em; transform: rotate(-15deg); text-shadow: 2px 2px 0px #3f3f00; animation: splash-pulse 0.4s infinite alternate; white-space: nowrap; pointer-events: none; }
+        @keyframes splash-pulse { from { transform: rotate(-15deg) scale(1); } to { transform: rotate(-15deg) scale(1.1); } }
+
+        .main-content { 
+            display: flex; flex-direction: column; align-items: center; gap: 20px; 
+            width: 100%; max-width: 1000px; margin: 0 auto; flex-grow: 1; justify-content: center;
+            position: relative; z-index: 10;
+        }
+        
+        .status-widget {
+            display: flex; justify-content: space-between; align-items: center; 
+            width: 100%; border: 4px solid #444; padding: 15px 20px; 
+            background: rgba(0,0,0,0.85); box-sizing: border-box; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        /* --- DUAL PANEL LAYOUT WITH FLOATING ANIMATION --- */
+        .panels-container {
+            display: flex; flex-direction: row; gap: 20px; 
+            width: 100%; height: 350px; box-sizing: border-box;
+            animation: float-panels 6s ease-in-out infinite;
+        }
+        @keyframes float-panels {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .panel-wrapper {
+            flex: 1; display: flex; flex-direction: column; 
+            background: rgba(0, 0, 0, 0.85); border: 4px solid #55ccff; 
+            box-shadow: 0 0 15px rgba(85,204,255,0.2); box-sizing: border-box;
+        }
+        
+        .panel-header {
+            background: #222; color: #ffd700; padding: 10px 15px; 
+            font-size: 12px; border-bottom: 2px dashed #444;
+        }
+        
+        .log-panel-wrapper { border-color: #666; }
+        .log-panel-wrapper .panel-header { color: #ccc; }
+
+        .panel-box {
+            flex: 1; padding: 15px; font-size: 11px; overflow-y: auto; line-height: 1.8;
+        }
+
+        .chat-line { margin-bottom: 8px; word-break: break-word; }
+        .chat-time { color: #555; margin-right: 8px; }
+        .chat-event { color: #ffd700; }
+
+        /* --- HOLOGRAPHIC PLAY BUTTON --- */
+        .play-btn { 
+            background-color: rgba(0, 0, 0, 0.8); color: #55ccff; border: 4px solid #55ccff; 
+            padding: 20px 40px; font-size: 18px; font-family: 'Press Start 2P', monospace; 
+            cursor: pointer; text-shadow: 2px 2px 0px #000; transition: all 0.2s; width: 100%; 
+            position: relative; overflow: hidden;
+        }
+        .play-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(85, 204, 255, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+        .play-btn:hover { background-color: #55ccff; color: #000; text-shadow: none; box-shadow: 0 0 20px #55ccff; }
+        .play-btn:hover::before { left: 100%; animation: glitch-sweep 1.5s infinite; }
+        @keyframes glitch-sweep { 0% { left: -100%; } 50%, 100% { left: 100%; } }
+        .play-btn:disabled { border-color: #555; color: #555; cursor: not-allowed; background-color: transparent; box-shadow: none; }
+        .play-btn:disabled::before { display: none; }
+
+        /* --- PORTAL LAUNCH ANIMATION OVERLAY --- */
+        #portal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://sams.tj/assets/portal_animation.gif') center/cover;
+            background-color: rgba(60, 0, 100, 0.9);
+            opacity: 0; pointer-events: none; z-index: 9999;
+            transition: opacity 2.5s ease-in-out, transform 4s linear;
+            transform: scale(1); mix-blend-mode: screen;
+        }
+        #portal-overlay.active { opacity: 1; transform: scale(1.5); }
+
+        /* --- BOUNCING NAVIGATION MENU --- */
+        .bottom-left-icon { position: fixed; bottom: 20px; left: 20px; z-index: 50; cursor: pointer; }
+        .bouncing-icon { width: 100px; image-rendering: pixelated; filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.6)); animation: icon-bounce 2s infinite cubic-bezier(0.28, 0.84, 0.42, 1); transition: filter 0.2s; }
+        .bottom-left-icon:hover .bouncing-icon { filter: drop-shadow(4px 4px 0px rgba(85, 204, 255, 0.6)); }
+        @keyframes icon-bounce { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+
+        .dropdown-content { 
+            display: none; position: absolute; bottom: 100%; left: 0; background-color: rgba(10, 10, 10, 0.98); 
+            min-width: 240px; max-height: 70vh; overflow-y: auto; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.8); 
+            border: 4px solid #444; image-rendering: pixelated; padding-bottom: 10px; margin-bottom: 15px; 
+        }
+        .bottom-left-icon:hover .dropdown-content { display: block; }
+        .dropdown-header { color: #FFD700; padding: 15px 18px 5px 18px; font-size: 0.8em; border-bottom: 2px dashed #333; margin-bottom: 5px; cursor: default; }
+        .dropdown-content a { color: #ccc; padding: 10px 18px; text-decoration: none; display: block; font-size: 0.75em; transition: all 0.1s; cursor: pointer; }
+        .dropdown-content a:hover { background-color: #222; color: #55ccff; padding-left: 24px; }
+
+        /* --- MODALS --- */
+        .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); align-items: center; justify-content: center; }
+        .modal-content { background-color: #111; border: 4px solid #55ccff; width: 550px; padding: 30px; box-shadow: 0 0 20px rgba(85,204,255,0.4); }
+        .modal-header { color: #ffd700; font-size: 16px; border-bottom: 2px dashed #333; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; }
+        .close-btn { color: #ff5555; cursor: pointer; font-size: 16px; transition: color 0.1s;}
+        .close-btn:hover { color: #ff0000; }
+        
+        .setting-group { margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+        .setting-group label { font-size: 12px; color: #ccc; }
+        .setting-group input { background: #000; border: 2px solid #444; color: #55ccff; padding: 12px; font-family: 'Press Start 2P', monospace; font-size: 12px; outline: none; transition: all 0.2s; }
+        .setting-group input:focus { border-color: #55ccff; box-shadow: 0 0 8px rgba(85,204,255,0.2); }
+        .save-btn { background: #222; color: #55ff55; border: 2px solid #55ff55; padding: 15px; width: 100%; font-family: 'Press Start 2P', monospace; cursor: pointer; font-size: 14px; margin-top: 15px; transition: all 0.2s; }
+        .save-btn:hover { background: #55ff55; color: #000; }
+
+        #mods-list-container { max-height: 400px; overflow-y: auto; padding-right: 10px; }
+        .mod-entry { border-bottom: 1px dashed #333; padding-bottom: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
+        .mod-name { color: #55ccff; font-size: 12px; }
+        .mod-version { color: #777; font-size: 10px; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #444; border: 1px solid #111; }
+        .dropdown-content::-webkit-scrollbar { width: 6px; }
+        .dropdown-content::-webkit-scrollbar-thumb { background: #444; border: 1px solid #111; }
+    </style>
+</head>
+<body>
+
+    <div id="particles-container"></div>
+
+    <div class="header-outer">
+        <div class="header-wrapper">
+            <h1>Sam's Minecraft Server - mods.tj launcher</h1>
+            <div class="splash-text" id="header-splash"></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="status-widget">
+            <div>
+                <span style="color:#55ccff; font-size: 14px;">mods.tj</span><br>
+                <span style="font-size: 12px; color: #eee; margin-top: 5px; display: inline-block;" id="server-status-text">FETCHING...</span>
+            </div>
+            <div id="server-status-dot" style="width:18px; height:18px; background:#444; border:2px solid #fff;"></div>
+        </div>
+        
+        <div class="panels-container">
+            <div class="panel-wrapper">
+                <div class="panel-header">LIVE CHAT</div>
+                <div class="panel-box" id="chat-output"></div>
+            </div>
+            <div class="panel-wrapper log-panel-wrapper">
+                <div class="panel-header">SYSTEM LOGS</div>
+                <div class="panel-box" id="log-output">
+                    <div class="chat-line"><span class="chat-event" style="color:#777;">[SYSTEM] Awaiting boot sequence...</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="play-btn" id="play-button">LET'S PLAY!</button>
+    </div>
+
+    <div class="bottom-left-icon">
+        <img src="https://sams.tj/assets/aether_portal.png" alt="Aether Portal Menu" class="bouncing-icon">
+        
+        <div class="dropdown-content">
+            <div class="dropdown-header">LAUNCHER</div>
+            <a id="open-settings-btn">Launch Settings</a>
+            <a id="open-mods-btn">Installed Mods</a>
+
+            <div class="dropdown-header">TOOLS & INFO</div>
+            <a onclick="require('electron').shell.openExternal('https://mods.tj/commands')">Commands</a>
+            <a onclick="require('electron').shell.openExternal('https://mods.tj/newspaper')">The Newspaper</a>
+            <a onclick="require('electron').shell.openExternal('https://mods.tj/stats')">Player Stats</a>
+            <a onclick="require('electron').shell.openExternal('https://mods.tj/mods')">Dynamic Mods List</a>
+
+            <div class="dropdown-header">COMMUNITY</div>
+            <a onclick="require('electron').shell.openExternal('https://sams.tj/forum')">The Forum</a>
+            <a onclick="require('electron').shell.openExternal('https://sams.tj/discord')">Discord Invite</a>
+            <a onclick="require('electron').shell.openExternal('https://sams.tj/youtube')">YouTube Channel</a>
+            <a onclick="require('electron').shell.openExternal('https://instagram.com/@SamsMCServer')">Instagram</a>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>JVM SETTINGS</span>
+                <span class="close-btn" id="close-settings-btn">X</span>
+            </div>
+            <div class="setting-group">
+                <label>MINIMUM RAM (e.g. 2G, 2048M)</label>
+                <input type="text" id="input-min-ram" value="2G">
+            </div>
+            <div class="setting-group">
+                <label>MAXIMUM RAM (e.g. 6G, 8192M)</label>
+                <input type="text" id="input-max-ram" value="6G">
+            </div>
+            <div class="setting-group">
+                <label>EXTRA JVM ARGUMENTS</label>
+                <input type="text" id="input-extra-args" placeholder="-XX:+UseG1GC ...">
+            </div>
+            <button class="save-btn" id="save-settings-btn">SAVE & CLOSE</button>
+        </div>
+    </div>
+
+    <div id="mods-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>INSTALLED MODS</span>
+                <span class="close-btn" id="close-mods-btn">X</span>
+            </div>
+            <div id="mods-list-container">
+                </div>
+        </div>
+    </div>
+
+    <div id="portal-overlay"></div>
+
+    <script src="./renderer.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const splashes = [
+                "Aether Time!",
+                "NOT 100% Vanilla!",
+                "Furniture Mods Installed",
+                "Beware the Valkyrie Queen!"
+            ];
+            const splashEl = document.getElementById("header-splash");
+            if (splashEl) {
+                splashEl.innerText = splashes[Math.floor(Math.random() * splashes.length)];
+            }
+        });
+    </script>
+    <audio id="background-audio" loop autoplay muted>
+      <source src="https://sams.tj/assets/calm.mp3" type="audio/mpeg">
+    </audio>
+</body>
+</html>
